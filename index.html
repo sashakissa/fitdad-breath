@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Дихай · Fit Dad</title>
+<meta name="theme-color" content="#0E1B2A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E1B2A;--card:#16283C;--line:#24405C;--tx:#EAF2F5;--mut:#8FA6B8;--ac:#7FE3D0;--ac2:#F6C177;--warn:#FF8A7A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Manrope,system-ui,sans-serif;min-height:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.scr{display:none;max-width:520px;margin:0 auto;padding:20px 18px 32px;min-height:100vh}
+.scr.on{display:block}
+h1{font-size:28px;font-weight:800;margin:6px 0 4px;letter-spacing:-.02em}
+h2{font-size:22px;font-weight:800;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 20px}
+.mode{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
+.mode b{display:block;font-size:19px;margin-bottom:2px}
+.mode span{color:var(--mut);font-size:14px}
+.mode i{float:right;font-style:normal;font-size:26px;line-height:1}
+.set{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin:14px 0}
+.row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row label{color:var(--mut);font-size:15px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:38px;height:38px;border-radius:12px;background:var(--line);font-size:20px;font-weight:600}
+.step output{min-width:48px;text-align:center;font-weight:800;font-size:18px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px}
+.seg button{padding:7px 11px;border-radius:9px;font-size:14px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--ac);color:var(--bg)}
+.go{display:block;width:100%;padding:16px;border-radius:16px;background:var(--ac);color:var(--bg);font-weight:800;font-size:18px;margin-top:8px}
+.ghost{display:block;width:100%;padding:14px;border-radius:16px;border:1px solid var(--line);font-weight:600;margin-top:10px;color:var(--mut)}
+.note{color:var(--mut);font-size:13px;margin-top:14px}
+/* session */
+#run{display:none;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;min-height:100vh;padding:24px 18px calc(28px + env(safe-area-inset-bottom))}
+#run.on{display:flex}
+.top{color:var(--mut);font-weight:600;font-size:15px}
+.stage{position:relative;width:min(78vw,340px);aspect-ratio:1;display:grid;place-items:center}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--line)}
+.orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#A8F0E3,var(--ac) 45%,#3FA796);box-shadow:0 0 60px rgba(127,227,208,.35);transform:scale(.45);will-change:transform}
+.orb.hold{background:radial-gradient(circle at 40% 35%,#FBDDB0,var(--ac2) 50%,#C98A3A);box-shadow:0 0 60px rgba(246,193,119,.35)}
+.big{position:relative;font-size:56px;font-weight:800;color:var(--bg);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.phase{font-size:26px;font-weight:800;margin-top:8px;min-height:36px}
+.hint{color:var(--mut);min-height:22px}
+.ctl{width:100%;max-width:420px}
+#tap{display:none;width:100%;padding:20px;border-radius:18px;background:var(--ac2);color:var(--bg);font-weight:800;font-size:20px}
+#stop{margin-top:10px}
+/* results */
+.res{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin:16px 0}
+.res .row b{font-size:20px;font-variant-numeric:tabular-nums}
+.best b{color:var(--ac2)}
+.hist{color:var(--mut);font-size:14px;line-height:1.8}
+.warn{background:rgba(255,138,122,.1);border:1px solid rgba(255,138,122,.4);border-radius:20px;padding:16px 18px;margin:16px 0}
+.warn li{margin:6px 0}
+.chk{display:flex;gap:10px;align-items:center;margin:16px 0;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--ac)}
+.go:disabled{opacity:.4}
+@media (prefers-reduced-motion:reduce){.orb{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- безпека: показується один раз -->
+<section class="scr" id="safe">
+  <h1>Перед стартом</h1>
+  <p class="sub">Дихальні практики з затримками — це не просто «подихати». Пару правил:</p>
+  <div class="warn"><ul style="margin:0;padding-left:18px">
+    <li><b>Ніколи у воді</b> — ні у ванні, ні в басейні.</li>
+    <li><b>Не за кермом</b> і не стоячи. Сидячи або лежачи.</li>
+    <li>Поколювання і легке запаморочення — нормально. Якщо погано — просто дихай звичайно.</li>
+    <li>Вагітність, епілепсія, проблеми з серцем чи тиском — спершу до лікаря.</li>
+  </ul></div>
+  <label class="chk"><input type="checkbox" id="safeOk">Зрозумів, дихаю безпечно</label>
+  <button class="go" id="safeGo" disabled>Далі</button>
+</section>
+
+<!-- головна -->
+<section class="scr" id="home">
+  <h1>Дихай 🫁</h1>
+  <p class="sub">Fit Dad · кілька хвилин, щоб перезавантажитись</p>
+  <button class="mode" data-m="box"><i>◻️</i><b>Квадратне</b><span>Вдих — затримка — видих — затримка. Заспокоює.</span></button>
+  <button class="mode" data-m="kap"><i>⚡️</i><b>Капалабхаті</b><span>Короткі різкі видихи животом. Бадьорить.</span></button>
+  <button class="mode" data-m="cyc"><i>🔁</i><b>Циклічне з затримкою</b><span>30 глибоких вдихів, затримка скільки зможеш.</span></button>
+  <div class="hist" id="homeBest"></div>
+  <button class="ghost" id="sndBtn"></button>
+</section>
+
+<!-- налаштування -->
+<section class="scr" id="cfg">
+  <h2 id="cfgTitle"></h2>
+  <p class="sub" id="cfgSub"></p>
+  <div class="set" id="cfgRows"></div>
+  <button class="go" id="start">Почати</button>
+</section>
+
+<!-- сесія -->
+<section id="run">
+  <div class="top" id="runTop"></div>
+  <div>
+    <div class="stage"><div class="ring"></div><div class="orb" id="orb"></div><div class="big" id="big"></div></div>
+    <div class="phase" id="phase"></div>
+    <div class="hint" id="hint"></div>
+  </div>
+  <div class="ctl">
+    <button id="tap">Вдихнути</button>
+    <button class="ghost" id="stop">Завершити</button>
+  </div>
+</section>
+
+<!-- результат -->
+<section class="scr" id="done">
+  <h1 id="doneTitle">Готово 🙌</h1>
+  <p class="sub" id="doneSub"></p>
+  <div class="res" id="doneRes"></div>
+  <button class="go" id="share" hidden>Надіслати в чат</button>
+  <button class="ghost" id="again">Ще раз</button>
+  <button class="ghost" id="toHome">На головну</button>
+  <div class="hist" id="doneHist" style="margin-top:18px"></div>
+</section>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const tg=window.Telegram?.WebApp?.initData?window.Telegram.WebApp:null;
+const tgDo=f=>{try{tg&&f(tg)}catch(e){}};
+const can=v=>!!tg&&tg.isVersionAtLeast&&tg.isVersionAtLeast(v);
+
+/* ---------- сховище: Telegram CloudStorage (синхронізується між пристроями), інакше localStorage ---------- */
+const store={
+ get(k,d){return new Promise(res=>{
+  const local=()=>{try{const v=localStorage.getItem("br_"+k);res(v==null?d:JSON.parse(v))}catch(e){res(d)}};
+  if(can("6.9"))try{tg.CloudStorage.getItem(k,(err,v)=>{if(err||!v)return local();try{res(JSON.parse(v))}catch(e){res(d)}});return}catch(e){}
+  local()})},
+ set(k,v){const s=JSON.stringify(v);try{localStorage.setItem("br_"+k,s)}catch(e){}
+  if(can("6.9"))try{tg.CloudStorage.setItem(k,s)}catch(e){}}
+};
+
+/* ---------- відгук: вібрація + тихий звук ---------- */
+let sound=true,ac=null;
+function tone(f,d=.18,v=.06){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f;o.connect(g);g.connect(ac.destination);
+ const t=ac.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const hap={
+ phase:()=>tgDo(t=>t.HapticFeedback.impactOccurred("medium")),
+ tick:()=>tgDo(t=>t.HapticFeedback.selectionChanged()),
+ soft:()=>tgDo(t=>t.HapticFeedback.impactOccurred("light")),
+ done:()=>tgDo(t=>t.HapticFeedback.notificationOccurred("success"))};
+let wake=null;
+async function keepAwake(on){try{if(on&&navigator.wakeLock)wake=await navigator.wakeLock.request("screen");else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
+
+/* ---------- режими ---------- */
+const PACE={slow:[2.2,1.8],mid:[1.6,1.3],fast:[1.1,.9]};
+const MODES={
+ box:{title:"Квадратне",sub:"Рівні відрізки: вдих, затримка, видих, затримка. Дихай носом.",
+  fields:[["sec","Секунд на відрізок",2,10,1],["cycles","Кіл",3,40,1]],def:{sec:4,cycles:10}},
+ kap:{title:"Капалабхаті",sub:"Різкий видих животом — вдих сам. Плечі спокійні.",
+  fields:[["pumps","Видихів у раунді",10,120,5],["speed","Темп",["slow","mid","fast"],["Повільно","Середньо","Швидко"]],["hold","Затримка після раунду, с",0,90,5],["rounds","Раундів",1,6,1]],
+  def:{pumps:30,speed:"mid",hold:30,rounds:3}},
+ cyc:{title:"Циклічне з затримкою",sub:"Глибокий вдих — вільний видих. Після останнього видиху тримай, скільки комфортно.",
+  fields:[["speed","Темп",["slow","mid","fast"],["Повільно","Середньо","Швидко"]],["breaths","Вдихів",10,60,5],["rec","Затримка на вдиху, с",5,30,5],["rounds","Раундів",1,6,1]],
+  def:{speed:"mid",breaths:30,rec:15,rounds:3}}
+};
+let cfg={},mode=null,results=[],history=[];
+
+/* ---------- екрани + кнопка «назад» Telegram ---------- */
+function show(id){document.querySelectorAll(".scr,#run").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0);
+ tgDo(t=>id==="home"||id==="safe"?t.BackButton.hide():t.BackButton.show())}
+tgDo(t=>t.BackButton.onClick(()=>{if($("run").classList.contains("on"))finish(true);else show("home")}));
+
+/* ---------- налаштування ---------- */
+function openCfg(m){mode=m;const M=MODES[m];cfg[m]={...M.def,...(cfg[m]||{})};
+ $("cfgTitle").textContent=M.title;$("cfgSub").textContent=M.sub;
+ $("cfgRows").innerHTML=M.fields.map(([k,l,a,b,c])=>Array.isArray(a)
+  ?`<div class="row"><label>${l}</label><div class="seg" data-k="${k}">${a.map((v,i)=>`<button data-v="${v}" class="${cfg[m][k]===v?"on":""}">${b[i]}</button>`).join("")}</div></div>`
+  :`<div class="row"><label>${l}</label><div class="step" data-k="${k}" data-min="${a}" data-max="${b}" data-st="${c}"><button data-d="-1">−</button><output>${cfg[m][k]}</output><button data-d="1">+</button></div></div>`).join("");
+ show("cfg")}
+$("cfgRows").onclick=e=>{const b=e.target.closest("button");if(!b)return;const box=b.parentElement,k=box.dataset.k,C=cfg[mode];
+ if(box.classList.contains("seg")){C[k]=b.dataset.v;box.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))}
+ else{const st=+box.dataset.st;C[k]=Math.min(+box.dataset.max,Math.max(+box.dataset.min,C[k]+st*b.dataset.d));box.querySelector("output").textContent=C[k]}
+ hap.tick();store.set("cfg",cfg)};
+
+/* ---------- рушій сесії ---------- */
+const orb=$("orb");let scale=.45,from=.45,to=.45,tStart=0,tDur=1,raf=0,timer=0,running=false,holdStart=0,holdRaf=0,waitTap=null;
+function animate(target,dur){from=scale;to=target;tStart=performance.now();tDur=Math.max(.05,dur)*1000}
+function frame(now){const p=Math.min(1,(now-tStart)/tDur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;scale=from+(to-from)*e;orb.style.transform=`scale(${scale})`;raf=requestAnimationFrame(frame)}
+const sleep=s=>new Promise(r=>{timer=setTimeout(r,s*1000)});
+const mmss=s=>{s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function ui(phase,hint="",big=""){$("phase").textContent=phase;$("hint").textContent=hint;$("big").textContent=big}
+function hold(on){orb.classList.toggle("hold",on)}
+/* відлік секунд у колі */
+async function countdown(sec,phase,hint,target,{snd,isHold}={}){if(!running)return;hold(!!isHold);animate(target,sec);hap.phase();if(snd)tone(snd);
+ for(let s=sec;s>0;s--){if(!running)return;ui(phase,hint,s);await sleep(1)}}
+
+async function runBox(C){for(let c=1;c<=C.cycles&&running;c++){$("runTop").textContent=`Коло ${c} з ${C.cycles}`;
+ await countdown(C.sec,"Вдих","носом",1,{snd:440});
+ await countdown(C.sec,"Затримка","",1,{isHold:true});
+ await countdown(C.sec,"Видих","повільно",.45,{snd:330});
+ await countdown(C.sec,"Затримка","",.45,{isHold:true})}}
+
+async function runKap(C){const per={slow:1.3,mid:1,fast:.7}[C.speed];
+ for(let r=1;r<=C.rounds&&running;r++){$("runTop").textContent=`Раунд ${r} з ${C.rounds}`;hold(false);
+  if(r===1)await countdown(3,"Готуйся","спина рівна",.7);
+  tone(520);
+  for(let i=1;i<=C.pumps&&running;i++){ui("Видих!","живіт до хребта",i);animate(.62,per*.25);hap.tick();await sleep(per*.3);animate(.78,per*.6);await sleep(per*.7)}
+  if(!running)return;
+  await countdown(3,"Глибокий вдих","",1,{snd:440});
+  if(C.hold>0)await countdown(C.hold,"Затримка","розслабся",1,{isHold:true});
+  await countdown(4,"Видих","",.45,{snd:330});
+  if(r<C.rounds)await countdown(10,"Відпочинок","звичайне дихання",.55)}}
+
+async function runCyc(C){const [inh,exh]=PACE[C.speed];
+ for(let r=1;r<=C.rounds&&running;r++){$("runTop").textContent=`Раунд ${r} з ${C.rounds}`;hold(false);
+  for(let i=1;i<=C.breaths&&running;i++){
+   ui("Вдих","глибоко, животом і грудьми",i);animate(1,inh);hap.soft();if(i===1)tone(440);await sleep(inh);if(!running)return;
+   ui("Видих","просто відпусти",i);animate(.5,exh);await sleep(exh)}
+  if(!running)return;
+  /* затримка на видиху — секундомір до натискання */
+  hold(true);animate(.42,1.5);hap.phase();tone(330,.4);ui("Затримка","","0:00");
+  if(!tg)$("tap").style.display="block";$("hint").textContent="тап по екрану — вдих";tgDo(t=>{t.MainButton.setParams({text:"ВДИХНУТИ",color:"#F6C177",text_color:"#0E1B2A",is_visible:true})});
+  holdStart=performance.now();const tick=()=>{$("big").textContent=mmss((performance.now()-holdStart)/1000);holdRaf=requestAnimationFrame(tick)};tick();
+  await new Promise(res=>{waitTap=res});
+  cancelAnimationFrame(holdRaf);$("tap").style.display="none";tgDo(t=>t.MainButton.hide());
+  const held=(performance.now()-holdStart)/1000;results.push(held);if(!running)return;
+  await countdown(2,"Вдих","глибокий",1,{snd:440});
+  await countdown(C.rec,"Затримка","на вдиху, легкий тиск",1,{isHold:true});
+  await countdown(3,"Видих","",.5,{snd:330});
+  if(r<C.rounds){$("hint").textContent="";}}}
+
+function tapInhale(){if(waitTap){const f=waitTap;waitTap=null;f()}}
+$("tap").onclick=tapInhale;
+/* очі закриті — затримку знімає тап у будь-якому місці екрана */
+$("run").addEventListener("click",e=>{if(waitTap&&!e.target.closest("#stop,#tap"))tapInhale()});tgDo(t=>t.MainButton.onClick(tapInhale));
+
+async function start(){results=[];running=true;show("run");ui("","","");scale=.45;orb.style.transform="scale(.45)";
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);keepAwake(true);tgDo(t=>t.enableClosingConfirmation());
+ const C=cfg[mode],t0=performance.now();
+ try{if(mode==="box")await runBox(C);else if(mode==="kap")await runKap(C);else await runCyc(C)}catch(e){}
+ if(running)finish(false,(performance.now()-t0)/1000)}
+
+function finish(aborted,dur=0){if(!running&&!aborted)return;running=false;clearTimeout(timer);cancelAnimationFrame(holdRaf);
+ if(waitTap){const held=(performance.now()-holdStart)/1000;results.push(held);waitTap=null}
+ $("tap").style.display="none";tgDo(t=>{t.MainButton.hide();t.disableClosingConfirmation()});keepAwake(false);cancelAnimationFrame(raf);
+ if(aborted&&!results.length){show("home");return}
+ hap.done();tone(523,.3);setTimeout(()=>tone(659,.4),180);
+ const M=MODES[mode];$("doneTitle").textContent=aborted?"Зупинились — теж ок":"Готово 🙌";
+ if(mode==="cyc"&&results.length){
+  const best=Math.max(...results);history.unshift({d:Date.now(),r:results.map(Math.round)});history=history.slice(0,20);store.set("hist",history);
+  $("doneSub").textContent="Твої затримки на видиху:";
+  $("doneRes").innerHTML=results.map((s,i)=>`<div class="row${s===best?" best":""}"><label>Раунд ${i+1}</label><b>${mmss(s)}</b></div>`).join("");
+  $("share").hidden=false;renderHist();
+ }else{$("doneSub").textContent=M.title+(dur?` · ${mmss(dur)}`:"");$("doneRes").innerHTML=`<div class="row"><label>Як почуваєшся?</label><b>👌</b></div>`;$("share").hidden=true;$("doneHist").textContent=""}
+ show("done");renderBest()}
+
+/* ---------- історія ---------- */
+function renderHist(){const h=history.slice(0,5);$("doneHist").innerHTML=h.length>1?"Останні сесії:<br>"+h.map(x=>new Date(x.d).toLocaleDateString("uk-UA",{day:"numeric",month:"short"})+" — "+x.r.map(mmss).join(" · ")).join("<br>"):""}
+function renderBest(){const all=history.flatMap(x=>x.r);$("homeBest").textContent=all.length?`Твій рекорд затримки: ${mmss(Math.max(...all))}`:""}
+
+/* ---------- поділитися ---------- */
+async function share(){const best=Math.max(...results);
+ const text=`Моя затримка дихання: ${results.map(mmss).join(" → ")} (рекорд сесії ${mmss(best)}). Спробуй і ти 👇`;
+ if(tg){try{const r=await fetch("/api/share",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,text})});
+  const j=await r.json();if(r.ok&&j.id&&can("8.0")){tg.shareMessage(j.id);return}}catch(e){}
+  tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(location.origin)+"&text="+encodeURIComponent(text));return}
+ try{await navigator.share({text,url:location.href})}catch(e){try{await navigator.clipboard.writeText(text+" "+location.href)}catch(_){}}}
+
+/* ---------- події ---------- */
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{hap.tick();openCfg(b.dataset.m)});
+$("start").onclick=()=>{tone(1,.001);start()};
+$("stop").onclick=()=>finish(true);
+$("again").onclick=()=>start();
+$("toHome").onclick=()=>show("home");
+$("share").onclick=share;
+$("safeOk").onchange=e=>$("safeGo").disabled=!e.target.checked;
+$("safeGo").onclick=()=>{store.set("safe",1);show("home")};
+function renderSnd(){$("sndBtn").textContent=sound?"🔔 Звукові підказки: увімк.":"🔕 Звукові підказки: вимк."}
+$("sndBtn").onclick=()=>{sound=!sound;store.set("sound",sound);renderSnd()};
+
+/* ---------- старт ---------- */
+tgDo(t=>t.ready());tgDo(t=>t.expand());
+tgDo(t=>t.setHeaderColor("#0E1B2A"));tgDo(t=>t.setBackgroundColor("#0E1B2A"));tgDo(t=>t.setBottomBarColor&&t.setBottomBarColor("#0E1B2A"));
+tgDo(t=>t.disableVerticalSwipes());
+(async()=>{const [safe,c,h,s]=await Promise.all([store.get("safe",0),store.get("cfg",{}),store.get("hist",[]),store.get("sound",true)]);
+ cfg=c||{};history=h||[];sound=s!==false;renderSnd();renderBest();show(safe?"home":"safe")})();
+}
+</script>
+</body>
+</html>
