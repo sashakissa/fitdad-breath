@@ -4,34 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Дихай · Fit Dad</title>
-<meta name="theme-color" content="#0E1B2A">
+<meta name="theme-color" content="#06222B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0E1B2A;--card:#16283C;--line:#24405C;--tx:#EAF2F5;--mut:#8FA6B8;--ac:#7FE3D0;--ac2:#F6C177;--warn:#FF8A7A}
+:root{--bg:#06222B;--card:rgba(255,255,255,.05);--line:rgba(121,210,203,.18);--tx:#EAF7F6;--mut:#8DB3B4;--ac:#79D2CB;--ac2:#F2C38B;--warn:#FF8A7A}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Manrope,system-ui,sans-serif;min-height:100%}
+body{background:linear-gradient(180deg,#0A3440 0%,#06222B 45%,#041820 100%) fixed}
+/* «вода»: два розмиті відблиски, що повільно пливуть */
+body:before,body:after{content:"";position:fixed;z-index:-1;width:70vmax;height:70vmax;border-radius:50%;filter:blur(70px);opacity:.22;pointer-events:none}
+body:before{background:#79D2CB;top:-30vmax;left:-25vmax;animation:drift 22s ease-in-out infinite alternate}
+body:after{background:#2E8FA0;bottom:-35vmax;right:-30vmax;animation:drift 28s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(12vmax,10vmax) scale(1.15)}}
+.coy{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:5px 11px 5px 6px;margin:0 0 18px}
+.coy i{width:14px;height:14px;border-radius:50%;background:var(--ac)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .scr{display:none;max-width:520px;margin:0 auto;padding:20px 18px 32px;min-height:100vh}
 .scr.on{display:block}
 h1{font-size:28px;font-weight:800;margin:6px 0 4px;letter-spacing:-.02em}
 h2{font-size:22px;font-weight:800;margin:0 0 6px}
 .sub{color:var(--mut);margin:0 0 20px}
-.mode{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
+.mode{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .mode b{display:block;font-size:19px;margin-bottom:2px}
 .mode span{color:var(--mut);font-size:14px}
 .mode i{float:right;font-style:normal;font-size:26px;line-height:1}
-.set{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin:14px 0}
+.set{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin:14px 0}
 .row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row label{color:var(--mut);font-size:15px}
 .step{display:flex;align-items:center;gap:6px}
-.step button{width:38px;height:38px;border-radius:12px;background:var(--line);font-size:20px;font-weight:600}
+.step button{width:38px;height:38px;border-radius:12px;background:rgba(121,210,203,.14);font-size:20px;font-weight:600}
 .step output{min-width:48px;text-align:center;font-weight:800;font-size:18px}
-.seg{display:flex;background:var(--line);border-radius:12px;padding:3px}
+.seg{display:flex;background:rgba(121,210,203,.12);border-radius:12px;padding:3px}
 .seg button{padding:7px 11px;border-radius:9px;font-size:14px;font-weight:600;color:var(--mut)}
-.seg button.on{background:var(--ac);color:var(--bg)}
-.go{display:block;width:100%;padding:16px;border-radius:16px;background:var(--ac);color:var(--bg);font-weight:800;font-size:18px;margin-top:8px}
+.seg button.on{background:var(--ac);color:#05262C}
+.go{display:block;width:100%;padding:16px;border-radius:16px;background:var(--ac);color:#05262C;box-shadow:0 8px 30px rgba(121,210,203,.25);font-weight:800;font-size:18px;margin-top:8px}
 .ghost{display:block;width:100%;padding:14px;border-radius:16px;border:1px solid var(--line);font-weight:600;margin-top:10px;color:var(--mut)}
 .note{color:var(--mut);font-size:13px;margin-top:14px}
 /* session */
@@ -39,17 +47,20 @@ h2{font-size:22px;font-weight:800;margin:0 0 6px}
 #run.on{display:flex}
 .top{color:var(--mut);font-weight:600;font-size:15px}
 .stage{position:relative;width:min(78vw,340px);aspect-ratio:1;display:grid;place-items:center}
-.ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--line)}
-.orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#A8F0E3,var(--ac) 45%,#3FA796);box-shadow:0 0 60px rgba(127,227,208,.35);transform:scale(.45);will-change:transform}
-.orb.hold{background:radial-gradient(circle at 40% 35%,#FBDDB0,var(--ac2) 50%,#C98A3A);box-shadow:0 0 60px rgba(246,193,119,.35)}
-.big{position:relative;font-size:56px;font-weight:800;color:var(--bg);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--line)}
+.rip{position:absolute;inset:0;border-radius:50%;border:2px solid var(--ac);opacity:0;pointer-events:none;animation:rip 2.6s cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes rip{0%{opacity:.55;transform:scale(var(--s,.5))}100%{opacity:0;transform:scale(1.45)}}
+.orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 30%,#D2F5F1 0%,#9FE3DD 22%,var(--ac) 48%,#3AA3A4 100%);box-shadow:0 0 80px rgba(121,210,203,.45),inset -12px -18px 40px rgba(10,70,80,.35);transform:scale(.45);will-change:transform;transition:background .8s,box-shadow .8s}
+.orb.hold{background:radial-gradient(circle at 38% 30%,#FFF1DC 0%,#F8D7AA 25%,var(--ac2) 52%,#C9894A 100%);box-shadow:0 0 90px rgba(242,195,139,.45),inset -12px -18px 40px rgba(120,60,20,.25);animation:glow 3.2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 130px rgba(242,195,139,.6),inset -12px -18px 40px rgba(120,60,20,.25)}}
+.big{position:relative;font-size:56px;font-weight:800;color:#05262C;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .phase{font-size:26px;font-weight:800;margin-top:8px;min-height:36px}
 .hint{color:var(--mut);min-height:22px}
 .ctl{width:100%;max-width:420px}
-#tap{display:none;width:100%;padding:20px;border-radius:18px;background:var(--ac2);color:var(--bg);font-weight:800;font-size:20px}
+#tap{display:none;width:100%;padding:20px;border-radius:18px;background:var(--ac2);color:#3A2410;font-weight:800;font-size:20px}
 #stop{margin-top:10px}
 /* results */
-.res{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin:16px 0}
+.res{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin:16px 0}
 .res .row b{font-size:20px;font-variant-numeric:tabular-nums}
 .best b{color:var(--ac2)}
 .hist{color:var(--mut);font-size:14px;line-height:1.8}
@@ -80,7 +91,8 @@ h2{font-size:22px;font-weight:800;margin:0 0 6px}
 <!-- головна -->
 <section class="scr" id="home">
   <h1>Дихай 🫁</h1>
-  <p class="sub">Fit Dad · кілька хвилин, щоб перезавантажитись</p>
+  <p class="sub" style="margin-bottom:10px">Fit Dad · кілька хвилин, щоб перезавантажитись</p>
+  <div class="coy"><i></i>Колір року 2027 · Aqua Splash</div>
   <button class="mode" data-m="box"><i>◻️</i><b>Квадратне</b><span>Вдих — затримка — видих — затримка. Заспокоює.</span></button>
   <button class="mode" data-m="kap"><i>⚡️</i><b>Капалабхаті</b><span>Короткі різкі видихи животом. Бадьорить.</span></button>
   <button class="mode" data-m="cyc"><i>🔁</i><b>Циклічне з затримкою</b><span>30 глибоких вдихів, затримка скільки зможеш.</span></button>
@@ -191,8 +203,11 @@ const sleep=s=>new Promise(r=>{timer=setTimeout(r,s*1000)});
 const mmss=s=>{s=Math.floor(s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 function ui(phase,hint="",big=""){$("phase").textContent=phase;$("hint").textContent=hint;$("big").textContent=big}
 function hold(on){orb.classList.toggle("hold",on)}
+/* кола на воді від кулі */
+function ripple(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const r=document.createElement("div");r.className="rip";r.style.setProperty("--s",scale.toFixed(2));
+ orb.parentElement.insertBefore(r,orb);r.addEventListener("animationend",()=>r.remove())}
 /* відлік секунд у колі */
-async function countdown(sec,phase,hint,target,{snd,isHold}={}){if(!running)return;hold(!!isHold);animate(target,sec);hap.phase();if(snd)tone(snd);
+async function countdown(sec,phase,hint,target,{snd,isHold}={}){if(!running)return;hold(!!isHold);animate(target,sec);if(!isHold&&target>scale+.1)ripple();hap.phase();if(snd)tone(snd);
  for(let s=sec;s>0;s--){if(!running)return;ui(phase,hint,s);await sleep(1)}}
 
 async function runBox(C){for(let c=1;c<=C.cycles&&running;c++){$("runTop").textContent=`Коло ${c} з ${C.cycles}`;
@@ -205,7 +220,7 @@ async function runKap(C){const per={slow:1.3,mid:1,fast:.7}[C.speed];
  for(let r=1;r<=C.rounds&&running;r++){$("runTop").textContent=`Раунд ${r} з ${C.rounds}`;hold(false);
   if(r===1)await countdown(3,"Готуйся","спина рівна",.7);
   tone(520);
-  for(let i=1;i<=C.pumps&&running;i++){ui("Видих!","живіт до хребта",i);animate(.62,per*.25);hap.tick();await sleep(per*.3);animate(.78,per*.6);await sleep(per*.7)}
+  for(let i=1;i<=C.pumps&&running;i++){ui("Видих!","живіт до хребта",i);ripple();animate(.62,per*.25);hap.tick();await sleep(per*.3);animate(.78,per*.6);await sleep(per*.7)}
   if(!running)return;
   await countdown(3,"Глибокий вдих","",1,{snd:440});
   if(C.hold>0)await countdown(C.hold,"Затримка","розслабся",1,{isHold:true});
@@ -215,12 +230,12 @@ async function runKap(C){const per={slow:1.3,mid:1,fast:.7}[C.speed];
 async function runCyc(C){const [inh,exh]=PACE[C.speed];
  for(let r=1;r<=C.rounds&&running;r++){$("runTop").textContent=`Раунд ${r} з ${C.rounds}`;hold(false);
   for(let i=1;i<=C.breaths&&running;i++){
-   ui("Вдих","глибоко, животом і грудьми",i);animate(1,inh);hap.soft();if(i===1)tone(440);await sleep(inh);if(!running)return;
+   ui("Вдих","глибоко, животом і грудьми",i);ripple();animate(1,inh);hap.soft();if(i===1)tone(440);await sleep(inh);if(!running)return;
    ui("Видих","просто відпусти",i);animate(.5,exh);await sleep(exh)}
   if(!running)return;
   /* затримка на видиху — секундомір до натискання */
   hold(true);animate(.42,1.5);hap.phase();tone(330,.4);ui("Затримка","","0:00");
-  if(!tg)$("tap").style.display="block";$("hint").textContent="тап по екрану — вдих";tgDo(t=>{t.MainButton.setParams({text:"ВДИХНУТИ",color:"#F6C177",text_color:"#0E1B2A",is_visible:true})});
+  if(!tg)$("tap").style.display="block";$("hint").textContent="тап по екрану — вдих";tgDo(t=>{t.MainButton.setParams({text:"ВДИХНУТИ",color:"#F6C177",text_color:"#06222B",is_visible:true})});
   holdStart=performance.now();const tick=()=>{$("big").textContent=mmss((performance.now()-holdStart)/1000);holdRaf=requestAnimationFrame(tick)};tick();
   await new Promise(res=>{waitTap=res});
   cancelAnimationFrame(holdRaf);$("tap").style.display="none";tgDo(t=>t.MainButton.hide());
@@ -281,7 +296,7 @@ $("sndBtn").onclick=()=>{sound=!sound;store.set("sound",sound);renderSnd()};
 
 /* ---------- старт ---------- */
 tgDo(t=>t.ready());tgDo(t=>t.expand());
-tgDo(t=>t.setHeaderColor("#0E1B2A"));tgDo(t=>t.setBackgroundColor("#0E1B2A"));tgDo(t=>t.setBottomBarColor&&t.setBottomBarColor("#0E1B2A"));
+tgDo(t=>t.setHeaderColor("#06222B"));tgDo(t=>t.setBackgroundColor("#06222B"));tgDo(t=>t.setBottomBarColor&&t.setBottomBarColor("#06222B"));
 tgDo(t=>t.disableVerticalSwipes());
 (async()=>{const [safe,c,h,s]=await Promise.all([store.get("safe",0),store.get("cfg",{}),store.get("hist",[]),store.get("sound",true)]);
  cfg=c||{};history=h||[];sound=s!==false;renderSnd();renderBest();show(safe?"home":"safe")})();
