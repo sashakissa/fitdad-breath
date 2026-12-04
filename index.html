@@ -165,7 +165,8 @@ let wake=null;
 async function keepAwake(on){try{if(on&&navigator.wakeLock)wake=await navigator.wakeLock.request("screen");else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
 
 /* ---------- режими ---------- */
-const PACE={slow:[2.2,1.8],mid:[1.6,1.3],fast:[1.1,.9]};
+/* [вдих, видих] у секундах */
+const PACE={slow:[3.2,2.8],mid:[2.5,2.1],fast:[1.8,1.5]};
 const MODES={
  box:{title:"Квадратне",sub:"Рівні відрізки: вдих, затримка, видих, затримка. Дихай носом.",
   fields:[["sec","Секунд на відрізок",2,10,1],["cycles","Кіл",3,40,1]],def:{sec:4,cycles:10}},
